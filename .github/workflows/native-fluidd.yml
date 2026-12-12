@@ -176,7 +176,11 @@ jobs:
           fi
 
           pnpm run test:unit
-          pnpm run circular-check
+          if node -e 'const scripts = require("./package.json").scripts; process.exitCode = typeof scripts?.["circular-check"] === "string" ? 0 : 1'; then
+            pnpm run circular-check
+          else
+            echo 'Upstream package does not declare circular-check; skipping.'
+          fi
 
       - name: Build native Fluidd distribution
         if: steps.meta.outputs.all_published != 'true'
